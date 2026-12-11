@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🦉 循理小助教｜三年級數學練習屋</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Picture-book palette and playful tactile styling */
+    :root {
+      --bg-cream: #fff9eb;
+      --bg-mint: #eefbf6;
+      --card: #ffffff;
+      --primary: #ff8533;
+      --primary-dark: #d95d0d;
+      --mint: #2ea880;
+      --mint-dark: #207d5e;
+      --mint-light: #e5f8f1;
+      --sky: #3b9ae1;
+      --sky-light: #eaf5ff;
+      --butter: #ffe799;
+      --butter-light: #fff6d6;
+      --warn-bg: #fff3e0;
+      --warn-border: #ffb74d;
+      --warn-text: #9e4f00;
+      --text: #332c26;
+      --muted: #6e655d;
+      --border: #f2e2c8;
+      --shadow: 0 10px 26px rgba(84, 62, 34, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 226, 112, 0.36) 0%, transparent 38%),
+        radial-gradient(circle at 90% 14%, rgba(46, 168, 128, 0.14) 0%, transparent 40%),
+        linear-gradient(160deg, var(--bg-cream) 0%, #fffdf7 52%, var(--bg-mint) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .tactile-btn {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .tactile-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #e4d1b4;
+      border-radius: 999px;
+    }
+
+    .step.active {
+      background: var(--butter-light);
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(255, 133, 51, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .step.done {
+      background: var(--mint-light);
+      border-color: #74cfa7;
+    }
+
+    .mat-card.highlighted {
+      background: linear-gradient(135deg, #e7f9ee 0%, #d4f4e2 100%);
+      border-color: var(--mint);
+      box-shadow: 0 8px 20px rgba(46, 168, 128, 0.18);
+      transform: scale(1.01);
+    }
+
+    .item-token.grouped {
+      background: #d8f5e5;
+      border-color: #42b379;
+      transform: scale(0.94);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .msg-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-4 border-[#ffe799] shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-12 h-12 rounded-full bg-gradient-to-br from-[#ffbe55] to-[#ff8533] flex items-center justify-center text-2xl shadow-[0_4px_0_#d95d0d] shrink-0 select-none"
+          aria-hidden="true"
+        >
+          🦉
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-[#332c26] tracking-tight">
+            循理小助教｜三年級數學練習屋
+          </h1>
+          <p class="text-xs sm:text-sm text-[#6e655d]">
+            108 課綱・除法與餘數・先說說看你怎麼想，我們一起慢慢算！
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="reportToggleBtn"
+          class="tactile-btn text-xs sm:text-sm bg-[#eaf5ff] hover:bg-[#d8ecff] text-[#1c5f99] border-2 border-[#b8dcff] px-3.5 py-2 rounded-2xl"
+        >
+          📊 學習小報告
+        </button>
+        <button
+          type="button"
+          id="teacherToggleBtn"
+          class="tactile-btn text-xs sm:text-sm bg-[#f5efe4] hover:bg-[#ece1ce] text-[#5a4e42] border-2 border-[#e6d7be] px-3.5 py-2 rounded-2xl"
+        >
+          ⚙️ 老師／展示設定
+        </button>
+        <button
+          type="button"
+          id="resetBtn"
+          class="tactile-btn text-xs sm:text-sm bg-[#2ea880] hover:bg-[#25926e] text-white px-4 py-2 rounded-2xl shadow-[0_3px_0_#207d5e]"
+        >
+          🔄 重新開始／切換測試題目
+        </button>
+      </div>
+    </div>
+
+    <!-- 可摺疊的老師／展示設定抽屜 -->
+    <div id="teacherDrawer" class="hidden max-w-6xl mx-auto mt-2 mb-3 px-4">
+      <div class="bg-[#fffdf8] border-2 border-dashed border-[#dfc8a2] rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center bg-white border-2 border-[#e4d3b8] rounded-2xl px-3 py-1.5 gap-2 flex-1 min-w-[240px] max-w-lg">
+            <span aria-hidden="true">🔑</span>
+            <input
+              type="password"
+              id="apiKeyInput"
+              placeholder="貼上 Gemini API Key（未填則用內建引導引擎）"
+              autocomplete="off"
+              class="bg-transparent text-sm text-[#332c26] placeholder-[#9c9186] focus:outline-none flex-1 min-w-[150px]"
+            />
+            <button
+              type="button"
+              id="toggleKeyBtn"
+              class="tactile-btn text-xs bg-[#f2e8d7] hover:bg-[#e6d6bc] text-[#4b4238] px-2.5 py-1 rounded-xl"
+            >
+              顯示
+            </button>
+            <button
+              type="button"
+              id="clearKeyBtn"
+              class="tactile-btn text-xs bg-[#f2e8d7] hover:bg-[#e6d6bc] text-[#4b4238] px-2.5 py-1 rounded-xl"
+            >
+              清除金鑰
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[#6e655d]">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+              <input type="checkbox" id="persistKeyCheckbox" class="rounded" />
+              僅本分頁暫存金鑰
+            </label>
+            <button
+              type="button"
+              id="clearHistoryBtn"
+              class="tactile-btn text-xs bg-[#f2e8d7] hover:bg-[#e6d6bc] text-[#4b4238] px-2.5 py-1 rounded-xl"
+            >
+              清除保存紀錄
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="engineStatus" class="text-xs sm:text-sm font-bold text-[#237a5e]">
+            目前模式：內建智慧引導引擎（免 API Key 可直接測試）
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs sm:text-sm font-bold text-[#6e655d]">⚡ Demo 速填測試：</span>
+          <button
+            type="button"
+            data-demo="a0"
+            class="tactile-btn text-xs bg-white hover:bg-[#fff6d6] text-[#4f4336] border border-[#d9c5a3] px-3 py-1.5 rounded-full"
+          >
+            學生A(算錯)初答：29÷4，答 7 袋
+          </button>
+          <button
+            type="button"
+            data-demo="b0"
+            class="tactile-btn text-xs bg-white hover:bg-[#fff6d6] text-[#4f4336] border border-[#d9c5a3] px-3 py-1.5 rounded-full"
+          >
+            學生B(觀念錯)初答：6袋剩5顆再加1袋，答 7 袋
+          </button>
+          <button
+            type="button"
+            data-demo="r0"
+            class="tactile-btn text-xs bg-white hover:bg-[#fff6d6] text-[#4f4336] border border-[#d9c5a3] px-3 py-1.5 rounded-full"
+          >
+            學生C(推理錯)初答：先寫推論反過來，答 7 袋
+          </button>
+          <button
+            type="button"
+            data-demo="b1_stuck"
+            class="tactile-btn text-xs bg-white hover:bg-[#fff6d6] text-[#4f4336] border border-[#d9c5a3] px-3 py-1.5 rounded-full"
+          >
+            二答仍卡住：我還是不知道剩下的怎麼分
+          </button>
+          <button
+            type="button"
+            data-demo="s3_guess"
+            class="tactile-btn text-xs bg-[#fff8ee] hover:bg-[#ffefd6] text-[#8f4900] border border-[#f3b562] px-3 py-1.5 rounded-full"
+          >
+            Stage 3 測試：我不知道，我猜而已
+          </button>
+          <button
+            type="button"
+            data-demo="s3_solve"
+            class="tactile-btn text-xs bg-white hover:bg-[#e5f8f1] text-[#216b52] border border-[#9fd9c4] px-3 py-1.5 rounded-full"
+          >
+            Stage 3 掌握：4×7=28，剩1顆，裝滿7袋
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <!-- 五階段闖關進度條 -->
+    <section
+      aria-label="學習闖關進度"
+      class="bg-white border-[3px] border-[#f2e2c8] rounded-[28px] p-4 sm:p-5 shadow-[0_10px_26px_rgba(84,62,34,0.08)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            id="stageBadge"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#fff0e0] text-[#c85208] border-2 border-[#ffc799]"
+          >
+            目前進度：Stage 0（先說怎麼想）
+          </span>
+          <span
+            id="diagBadge"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#eaf5ff] text-[#1c66a6] border-2 border-[#bce0ff]"
+          >
+            錯因診斷：等待你分享想法
+          </span>
+        </div>
+        <span
+          id="adaptiveTip"
+          class="text-xs sm:text-sm font-bold text-[#237a5e] bg-[#e5f8f1] border border-[#9fdcc4] px-3 py-1 rounded-full"
+        >
+          適性建議：先完成目前題目診斷
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5" id="stepper">
+        <div class="step active bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3 text-center transition-all" data-stage="0">
+          <span class="text-xl block mb-0.5" aria-hidden="true">💭</span>
+          <div class="text-sm font-extrabold">Stage 0 先說怎麼想</div>
+          <div class="text-xs text-[#6e655d]">先寫出你的算式或想法</div>
+        </div>
+        <div class="step bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3 text-center transition-all" data-stage="1">
+          <span class="text-xl block mb-0.5" aria-hidden="true">🔍</span>
+          <div class="text-sm font-extrabold">Stage 1 小線索時間</div>
+          <div class="text-xs text-[#6e655d]">依你的想法給專屬小提示</div>
+        </div>
+        <div class="step bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3 text-center transition-all" data-stage="2">
+          <span class="text-xl block mb-0.5" aria-hidden="true">✏️</span>
+          <div class="text-sm font-extrabold">Stage 2 再試一次</div>
+          <div class="text-xs text-[#6e655d]">用線索重新算算看</div>
+        </div>
+        <div class="step bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3 text-center transition-all" data-stage="3">
+          <span class="text-xl block mb-0.5" aria-hidden="true">📖</span>
+          <div class="text-sm font-extrabold">Stage 3 課本小幫手</div>
+          <div class="text-xs text-[#6e655d]">一起看課本重點找答案</div>
+        </div>
+        <div class="step bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3 text-center transition-all" data-stage="4">
+          <span class="text-xl block mb-0.5" aria-hidden="true">🌟</span>
+          <div class="text-sm font-extrabold">Stage 4 挑戰新題目</div>
+          <div class="text-xs text-[#6e655d]">換一題試試看學會了沒</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 學習成效小報告面板 -->
+    <section
+      id="reportPanel"
+      aria-label="學習成效小報告"
+      class="hidden bg-white border-[3px] border-[#bce0ff] rounded-[28px] p-4 sm:p-5 shadow-[0_10px_26px_rgba(84,62,34,0.08)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <h2 class="text-base sm:text-lg font-black text-[#195285]">
+          📊 學習成效小報告（即時追蹤）
+        </h2>
+        <button
+          type="button"
+          id="refreshSummaryBtn"
+          class="tactile-btn text-xs sm:text-sm bg-[#eaf5ff] hover:bg-[#d6ecff] text-[#195285] border border-[#a9d4fc] px-3 py-1.5 rounded-xl"
+        >
+          ✨ 更新學習小結
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3.5">
+          <h3 class="text-sm font-extrabold text-[#216b52] mb-1.5">✅ 已掌握的概念</h3>
+          <ul id="masteredList" class="list-disc pl-5 text-xs sm:text-sm text-[#453d36] space-y-1"></ul>
+        </div>
+        <div class="bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3.5">
+          <h3 class="text-sm font-extrabold text-[#9e4f00] mb-1.5">🔎 常見錯誤紀錄</h3>
+          <ul id="errorsList" class="list-disc pl-5 text-xs sm:text-sm text-[#453d36] space-y-1"></ul>
+        </div>
+        <div class="bg-[#fcfaf4] border-2 border-[#efe4d2] rounded-2xl p-3.5">
+          <h3 class="text-sm font-extrabold text-[#1c66a6] mb-1.5">🌱 需要加強的部分</h3>
+          <ul id="improveList" class="list-disc pl-5 text-xs sm:text-sm text-[#453d36] space-y-1"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主雙欄：左側題目與對話引導、右側教材重點 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <section class="lg:col-span-7 bg-white border-[3px] border-[#f2e2c8] rounded-[28px] shadow-[0_10px_26px_rgba(84,62,34,0.08)] overflow-hidden">
+        <!-- 題目區 -->
+        <div class="bg-gradient-to-br from-[#fff6d9] to-[#ffebc2] p-4 sm:p-5 border-b-[3px] border-[#f2e2c8]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-[#ff9f43] text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full">
+                📝 今天的練習題
+              </span>
+              <span
+                id="questionDiffBadge"
+                class="bg-white text-[#5c4934] border border-[#e4c38c] text-xs font-bold px-2.5 py-1 rounded-full"
+              >
+                基礎情境・裝滿單位
+              </span>
+            </div>
+
+            <select
+              id="questionSelect"
+              aria-label="選擇練習題目"
+              class="bg-white border-2 border-[#e5c48e] text-[#332c26] text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#ff8533] max-w-full"
+            >
+              <option value="apple29">【基礎】分蘋果裝袋（29 顆蘋果・同答 7 袋測試）</option>
+              <option value="cookie46">【基礎】餅乾裝盒（46 塊餅乾・最多裝滿幾盒）</option>
+              <option value="ball38">【基礎】躲避球裝袋（38 顆球・最多裝滿幾袋）</option>
+              <option value="stickers67">【進階】貼紙分裝酷卡（67 張貼紙・每 8 張一張）</option>
+              <option value="atLeast29">【進階對比】露營帳篷（29 人・每 4 人一頂，至少幾頂？）</option>
+            </select>
+          </div>
+
+          <p id="questionText" class="text-lg sm:text-xl font-black text-[#2b2117] leading-relaxed mb-3"></p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="visualToggleBtn"
+              class="tactile-btn inline-flex items-center gap-1.5 bg-white hover:bg-[#fff4e6] text-[#d95b16] border-2 border-[#ffbe85] text-xs sm:text-sm px-3.5 py-2 rounded-2xl"
+            >
+              🍎 畫圖幫幫忙（點一點分分看）
+            </button>
+            <button
+              type="button"
+              id="adaptiveNextBtn"
+              class="tactile-btn inline-flex items-center gap-1.5 bg-[#e5f8f1] hover:bg-[#d2f3e7] text-[#1f7a5c] border-2 border-[#8bd4b8] text-xs sm:text-sm px-3.5 py-2 rounded-2xl"
+            >
+              🎯 適性推薦下一題
+            </button>
+          </div>
+
+          <!-- 視覺化點數圈組小幫手 -->
+          <div id="visualBoard" class="hidden mt-3 bg-[#fffdf8] border-2 border-dashed border-[#f0b97a] rounded-2xl p-3.5">
+            <div id="visualHint" class="text-xs sm:text-sm font-bold text-[#735128] mb-2"></div>
+            <div id="itemsGrid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 對話訊息區 -->
+        <div id="chatBox" class="chat-scroll h-[370px] sm:h-[400px] overflow-y-auto p-4 sm:p-5 space-y-3.5 bg-[#fffefa]"></div>
+
+        <!-- 想法起步小按鈕 -->
+        <div class="bg-[#faf6ed] border-t-2 border-[#f2e2c8] px-4 py-2.5 flex flex-wrap items-center gap-2">
+          <span class="text-xs sm:text-sm font-bold text-[#6b5b49]">💡 想法起步：</span>
+          <button
+            type="button"
+            data-starter="我想用除法算算看，"
+            class="tactile-btn text-xs sm:text-sm bg-white hover:bg-[#fff6d6] text-[#3d342b] border-2 border-[#dfd0b8] px-3 py-1 rounded-full"
+          >
+            我想用除法算算看...
+          </button>
+          <button
+            type="button"
+            data-starter="我先用乘法想，"
+            class="tactile-btn text-xs sm:text-sm bg-white hover:bg-[#fff6d6] text-[#3d342b] border-2 border-[#dfd0b8] px-3 py-1 rounded-full"
+          >
+            我先用乘法想...
+          </button>
+          <button
+            type="button"
+            data-starter="我有點卡住了，請給我一個小提示！"
+            class="tactile-btn text-xs sm:text-sm bg-white hover:bg-[#fff6d6] text-[#3d342b] border-2 border-[#dfd0b8] px-3 py-1 rounded-full"
+          >
+            我有點卡住了，請給我小提示
+          </button>
+        </div>
+
+        <!-- 輸入框與送出 -->
+        <form id="chatForm" class="p-3.5 sm:p-4 bg-white border-t-2 border-[#f2e2c8] flex items-end gap-2.5">
+          <textarea
+            id="userInput"
+            rows="2"
+            placeholder="在這裡寫下你打算怎麼算、為什麼這樣想...（Enter 送出，Shift+Enter 換行）"
+            class="flex-1 resize-none border-2 border-[#e4d4ba] rounded-2xl px-3.5 py-2.5 text-sm sm:text-base text-[#332c26] focus:outline-none focus:border-[#ff8533]"
+          ></textarea>
+          <button
+            type="submit"
+            id="sendBtn"
+            class="tactile-btn bg-[#ff8533] hover:bg-[#e56d1c] text-white text-sm sm:text-base px-4 sm:px-5 py-3 rounded-2xl shadow-[0_4px_0_#d95d0d] shrink-0"
+          >
+            送出想法 🚀
+          </button>
+        </form>
+      </section>
+
+      <!-- 右側教材重點區 -->
+      <aside class="lg:col-span-5 bg-white border-[3px] border-[#f2e2c8] rounded-[28px] p-4 sm:p-5 shadow-[0_10px_26px_rgba(84,62,34,0.08)]">
+        <h2 class="text-base sm:text-lg font-black text-[#332c26] mb-1">
+          📘 課本重點小幫手（108 課綱・除法與餘數）
+        </h2>
+        <p class="text-xs sm:text-sm text-[#6e655d] mb-3.5">
+          進入 <strong>Stage 3</strong> 教材支援時，相關的課本重點卡片會自動亮起來喔！
+        </p>
+
+        <div class="space-y-3">
+          <div id="mat-M3-01" class="mat-card bg-[#fffdf8] border-2 border-[#efe3cf] rounded-2xl p-3.5 transition-all">
+            <span class="inline-block bg-[#ffe799] text-[#523b00] text-xs font-black px-2.5 py-0.5 rounded-lg mb-1">
+              【M3-01】
+            </span>
+            <div class="font-extrabold text-sm sm:text-base text-[#332c26]">等分與包含除的意義</div>
+            <p class="text-xs sm:text-sm text-[#463f39] mt-1 leading-relaxed">
+              除法可以用來解決「平分成幾份，每份有幾個」或「每幾個裝一份，可以裝成幾份」的問題。列算式時，要看清楚<strong>總數是多少</strong>、<strong>每一份有幾個</strong>。
+            </p>
+          </div>
+
+          <div id="mat-M3-02" class="mat-card bg-[#fffdf8] border-2 border-[#efe3cf] rounded-2xl p-3.5 transition-all">
+            <span class="inline-block bg-[#ffe799] text-[#523b00] text-xs font-black px-2.5 py-0.5 rounded-lg mb-1">
+              【M3-02】
+            </span>
+            <div class="font-extrabold text-sm sm:text-base text-[#332c26]">有餘數的除法與餘數的意義</div>
+            <p class="text-xs sm:text-sm text-[#463f39] mt-1 leading-relaxed">
+              分東西時，如果分到最後不夠再分出完整的一份，剩下的數量就叫做<strong>餘數</strong>。餘數一定比除數小（不夠再裝滿一袋），而且它代表的是<strong>實際剩下的物品數量</strong>。
+            </p>
+          </div>
+
+          <div id="mat-M3-03" class="mat-card bg-[#fffdf8] border-2 border-[#efe3cf] rounded-2xl p-3.5 transition-all">
+            <span class="inline-block bg-[#ffe799] text-[#523b00] text-xs font-black px-2.5 py-0.5 rounded-lg mb-1">
+              【M3-03】
+            </span>
+            <div class="font-extrabold text-sm sm:text-base text-[#332c26]">「裝滿幾袋」與「至少需要幾個袋子」的差別</div>
+            <p class="text-xs sm:text-sm text-[#463f39] mt-1 leading-relaxed">
+              題目問「<strong>可以裝滿幾袋</strong>」時，只算<strong>完整裝滿</strong>的袋數，剩下的不夠裝滿一袋，不能算進「裝滿的袋數」裡。若問「全部裝完至少要幾個袋子」，剩下的才需要多拿一個袋子來裝。
+            </p>
+          </div>
+
+          <div id="mat-M3-04" class="mat-card bg-[#fffdf8] border-2 border-[#efe3cf] rounded-2xl p-3.5 transition-all">
+            <span class="inline-block bg-[#ffe799] text-[#523b00] text-xs font-black px-2.5 py-0.5 rounded-lg mb-1">
+              【M3-04】
+            </span>
+            <div class="font-extrabold text-sm sm:text-base text-[#332c26]">算式與計算檢核小撇步</div>
+            <p class="text-xs sm:text-sm text-[#463f39] mt-1 leading-relaxed">
+              算完之後，可以用「<strong>除數 × 商 ＋ 餘數 ＝ 被除數</strong>」檢查有沒有算錯，並回頭看題目問的是「哪一個數字代表的意義」（是袋數，還是剩下的個數？）。
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "shunli_g3_math_state_v2";
+    const SESSION_KEY_STORE = "shunli_g3_api_key_session";
+
+    const COURSE_MATERIALS = `
+【M3-01】等分與包含除的意義：除法可以用來解決「平分成幾份，每份有幾個」或「每幾個裝一份，可以裝成幾份」的問題。列算式時，要看清楚總數是多少、每一份有幾個。
+【M3-02】有餘數的除法與餘數的意義：分東西時，如果分到最後不夠再分出完整的一份，剩下的數量就叫做餘數。餘數一定比除數小（不夠再裝滿一袋），而且它代表的是實際剩下的物品數量。
+【M3-03】「裝滿幾袋」與「至少需要幾個袋子」的差別：題目問「可以裝滿幾袋」時，只算完整裝滿的袋數，剩下的不夠裝滿一袋，不能算進「裝滿的袋數」裡。若題目問「全部裝完至少要幾個袋子」，剩下的才需要多拿一個袋子來裝。
+【M3-04】算式與計算檢核小撇步：算完之後，可以用「除數 × 商 ＋ 餘數 ＝ 被除數」檢查有沒有算錯，並回頭看題目問的是「哪一個數字代表的意義」（是袋數，還是剩下的個數？）。
+`.trim();
+
+    const QUESTIONS = {
+      apple29: {
+        title: "桌上有 29 顆蘋果，每 4 顆裝成一袋，最多可以裝滿幾袋？",
+        difficulty: "基礎情境・裝滿單位",
+        goalType: "MAX_FULL",
+        total: 29,
+        perGroup: 4,
+        emoji: "🍎",
+        unitItem: "顆蘋果",
+        unitContainer: "袋",
+        quotient: 7,
+        remainder: 1,
+        targetAnswerNum: 7,
+        productCheck: 28,
+        smallStepPrompt:
+          "沒關係，用猜的代表我們剛好找到可以一起練習的地方！我們把題目變小一步：\n先算算看，如果每袋裝 4 顆，裝滿 7 袋總共會用掉幾顆蘋果呢？（4 × 7 ＝ ？）",
+        transferQuestion:
+          "太棒了，我們來挑戰一題同觀念的新題目！🌟\n「現在有 34 顆橘子，每 5 顆裝成一袋，最多可以裝滿幾袋？」\n一樣先告訴我，你打算怎麼算、第一步會怎麼想？"
+      },
+      cookie46: {
+        title: "餅乾工廠做了 46 塊餅乾，每 6 塊裝成一盒，最多可以裝滿幾盒？",
+        difficulty: "基礎情境・裝滿單位",
+        goalType: "MAX_FULL",
+        total: 46,
+        perGroup: 6,
+        emoji: "🍪",
+        unitItem: "塊餅乾",
+        unitContainer: "盒",
+        quotient: 7,
+        remainder: 4,
+        targetAnswerNum: 7,
+        productCheck: 42,
+        smallStepPrompt:
+          "沒關係，不知道或用猜的都很正常，我們一起慢慢拆解！\n先算這一個小步驟就好：如果每盒裝 6 塊，裝滿 7 盒總共需要幾塊餅乾呢？（6 × 7 ＝ ？）",
+        transferQuestion:
+          "好厲害，完全搞懂囉！我們來挑戰下一題新題目！🌟\n「老師有 23 張貼紙，每 3 張貼在一張酷卡上，最多可以貼滿幾張酷卡？」\n請先告訴我，你會怎麼分、怎麼算？"
+      },
+      ball38: {
+        title: "體育課有 38 顆躲避球，每 5 顆裝進一個球袋，最多可以裝滿幾袋？",
+        difficulty: "基礎情境・裝滿單位",
+        goalType: "MAX_FULL",
+        total: 38,
+        perGroup: 5,
+        emoji: "🏐",
+        unitItem: "顆球",
+        unitContainer: "袋",
+        quotient: 7,
+        remainder: 3,
+        targetAnswerNum: 7,
+        productCheck: 35,
+        smallStepPrompt:
+          "沒關係，我們不急著猜最後答案，先把問題變小一步！\n你先算算看：如果每袋裝 5 顆，裝滿 7 袋總共會有幾顆球呢？（5 × 7 ＝ ？）",
+        transferQuestion:
+          "太棒了！換一題同觀念的新題目試試看！🌟\n「書架上有 19 本故事書，每 4 本放一層，最多可以放滿幾層？」\n請先說說看你打算怎麼算！"
+      },
+      stickers67: {
+        title: "美勞課有 67 張色紙，每 8 張折成一隻紙鶴，最多可以折完幾隻完整的紙鶴？",
+        difficulty: "進階情境・較大商數",
+        goalType: "MAX_FULL",
+        total: 67,
+        perGroup: 8,
+        emoji: "📄",
+        unitItem: "張色紙",
+        unitContainer: "隻",
+        quotient: 8,
+        remainder: 3,
+        targetAnswerNum: 8,
+        productCheck: 64,
+        smallStepPrompt:
+          "沒關係，我們一步一步慢慢算！\n先算算看：每 8 張折一隻，折滿 8 隻紙鶴會用掉幾張色紙呢？（8 × 8 ＝ ？）",
+        transferQuestion:
+          "很厲害！再挑戰一題類似的進階題：\n「有 53 顆星星貼紙，每 7 顆貼一張海報，最多可以貼滿幾張海報？」\n先告訴我你的算式想法喔！"
+      },
+      atLeast29: {
+        title: "露營有 29 位小朋友，每 4 人住一頂帳篷，如果要讓「全部的人」都有帳篷住，至少需要幾頂帳篷？",
+        difficulty: "進階對比・至少需要",
+        goalType: "AT_LEAST",
+        total: 29,
+        perGroup: 4,
+        emoji: "⛺",
+        unitItem: "位小朋友",
+        unitContainer: "頂",
+        quotient: 7,
+        remainder: 1,
+        targetAnswerNum: 8,
+        productCheck: 28,
+        smallStepPrompt:
+          "沒關係，這題問的是「全部的人都要住到」，我們先算第一步：\n每 4 人一頂，7 頂帳篷可以住幾個人？還剩下幾個人沒有帳篷呢？",
+        transferQuestion:
+          "太棒了！你分清楚「裝滿」跟「全部都要安排到」的差別了！🌟\n換一題試試看：「有 22 瓶果汁，每 6 瓶裝一箱，如果要把全部果汁搬完，至少需要幾個箱子？」\n先說說看你怎麼想？"
+      }
+    };
+
+    const DEMO_INPUTS = {
+      a0: "我想算 29 顆裡面有幾個 4 顆，所以我用除法算 29 ÷ 4，答案是 7 袋。",
+      b0: "我想說 4 × 6 = 24，先裝 6 袋，剩下 29 - 24 = 5 顆；剩下的 5 顆還可以再裝一袋，所以總共是 7 袋。",
+      r0: "我用 29 ÷ 4 算出 7 袋，但我想把推論反過來寫成「因為有餘數，所以裝滿的袋數就是 7 袋」，先答 7 袋。",
+      b1_stuck: "我還是不太確定剩下的 5 顆要怎麼分，也不確定裝滿幾袋怎麼算。",
+      s3_guess: "我不知道，我猜而已",
+      s3_solve: "4 × 7 = 28，29 - 28 = 1，所以裝滿 7 袋，還剩下 1 顆！"
+    };
+
+    const STAGE_LABELS = {
+      0: "目前進度：Stage 0（先說怎麼想）",
+      1: "目前進度：Stage 1（小線索時間）",
+      2: "目前進度：Stage 2（再試一次）",
+      3: "目前進度：Stage 3（課本小幫手）",
+      4: "目前進度：Stage 4（挑戰新題目）"
+    };
+
+    const DIAG_LABELS = {
+      NONE: "錯因診斷：等待你分享想法",
+      EXECUTION_SLIP: "錯因診斷：計算／核對失誤",
+      CONCEPT_MISCONCEPTION: "錯因診斷：概念理解錯誤",
+      REASONING_ERROR: "錯因診斷：推理邏輯錯誤",
+      STAGE3_GUESSING: "錯因診斷：仍在確認觀念（猜測／需更小步引導）",
+      CORRECT: "錯因診斷：推理清楚・觀念已掌握！"
+    };
+
+    let memoryApiKey = "";
+
+    function createDefaultState(qKey = "apple29") {
+      return {
+        qKey,
+        stage: 0,
+        diag: "NONE",
+        history: [],
+        usedPromptIds: [],
+        stats: {
+          mastered: ["能辨識題目中的總數與每份數量"],
+          errors: {},
+          weaknesses: ["有餘數情境下的商與餘數判讀"],
+          completedQuestions: [],
+          customSummary: ""
+        }
+      };
+    }
+
+    let state = createDefaultState("apple29");
+
+    // DOM elements
+    const reportToggleBtn = document.getElementById("reportToggleBtn");
+    const reportPanel = document.getElementById("reportPanel");
+    const refreshSummaryBtn = document.getElementById("refreshSummaryBtn");
+    const masteredList = document.getElementById("masteredList");
+    const errorsList = document.getElementById("errorsList");
+    const improveList = document.getElementById("improveList");
+
+    const teacherToggleBtn = document.getElementById("teacherToggleBtn");
+    const teacherDrawer = document.getElementById("teacherDrawer");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const toggleKeyBtn = document.getElementById("toggleKeyBtn");
+    const clearKeyBtn = document.getElementById("clearKeyBtn");
+    const persistKeyCheckbox = document.getElementById("persistKeyCheckbox");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const engineStatus = document.getElementById("engineStatus");
+
+    const resetBtn = document.getElementById("resetBtn");
+    const questionSelect = document.getElementById("questionSelect");
+    const questionText = document.getElementById("questionText");
+    const questionDiffBadge = document.getElementById("questionDiffBadge");
+    const visualToggleBtn = document.getElementById("visualToggleBtn");
+    const adaptiveNextBtn = document.getElementById("adaptiveNextBtn");
+    const adaptiveTip = document.getElementById("adaptiveTip");
+    const visualBoard = document.getElementById("visualBoard");
+    const visualHint = document.getElementById("visualHint");
+    const itemsGrid = document.getElementById("itemsGrid");
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const stageBadge = document.getElementById("stageBadge");
+    const diagBadge = document.getElementById("diagBadge");
+
+    function getActiveApiKey() {
+      return apiKeyInput.value.trim() || memoryApiKey.trim();
+    }
+
+    function updateEngineLabel() {
+      const hasKey = getActiveApiKey().length > 0;
+      engineStatus.textContent = hasKey
+        ? "目前模式：Google Gemini API（gemini-2.5-flash 即時連線）"
+        : "目前模式：內建智慧引導引擎（免 API Key 可直接測試）";
+      engineStatus.style.color = hasKey ? "#1b5e96" : "#2b7a62";
+    }
+
+    function saveStateToSession() {
+      try {
+        const safeCopy = {
+          qKey: state.qKey,
+          stage: state.stage,
+          diag: state.diag,
+          history: state.history.slice(-24),
+          usedPromptIds: state.usedPromptIds.slice(-20),
+          stats: state.stats
+        };
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(safeCopy));
+      } catch (_) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function loadStateFromSession() {
+      try {
+        const savedKey = sessionStorage.getItem(SESSION_KEY_STORE);
+        if (savedKey) {
+          memoryApiKey = savedKey;
+          apiKeyInput.value = savedKey;
+          persistKeyCheckbox.checked = true;
+        }
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !QUESTIONS[parsed.qKey]) return false;
+
+        const base = createDefaultState(parsed.qKey);
+        state = {
+          ...base,
+          qKey: parsed.qKey,
+          stage: typeof parsed.stage === "number" ? Math.min(4, Math.max(0, parsed.stage)) : 0,
+          diag: DIAG_LABELS[parsed.diag] ? parsed.diag : "NONE",
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          usedPromptIds: Array.isArray(parsed.usedPromptIds) ? parsed.usedPromptIds : [],
+          stats: {
+            ...base.stats,
+            ...(parsed.stats || {}),
+            mastered: Array.isArray(parsed.stats?.mastered) ? parsed.stats.mastered : base.stats.mastered,
+            errors: parsed.stats?.errors && typeof parsed.stats.errors === "object" ? parsed.stats.errors : {},
+            weaknesses: Array.isArray(parsed.stats?.weaknesses) ? parsed.stats.weaknesses : base.stats.weaknesses,
+            completedQuestions: Array.isArray(parsed.stats?.completedQuestions) ? parsed.stats.completedQuestions : []
+          }
+        };
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    apiKeyInput.addEventListener("input", () => {
+      memoryApiKey = apiKeyInput.value.trim();
+      if (persistKeyCheckbox.checked) {
+        try {
+          sessionStorage.setItem(SESSION_KEY_STORE, memoryApiKey);
+        } catch (_) {}
+      }
+      updateEngineLabel();
+    });
+
+    persistKeyCheckbox.addEventListener("change", () => {
+      try {
+        if (persistKeyCheckbox.checked) {
+          sessionStorage.setItem(SESSION_KEY_STORE, getActiveApiKey());
+        } else {
+          sessionStorage.removeItem(SESSION_KEY_STORE);
+        }
+      } catch (_) {}
+    });
+
+    toggleKeyBtn.addEventListener("click", () => {
+      const isPwd = apiKeyInput.type === "password";
+      apiKeyInput.type = isPwd ? "text" : "password";
+      toggleKeyBtn.textContent = isPwd ? "隱藏" : "顯示";
+    });
+
+    clearKeyBtn.addEventListener("click", () => {
+      memoryApiKey = "";
+      apiKeyInput.value = "";
+      try {
+        sessionStorage.removeItem(SESSION_KEY_STORE);
+      } catch (_) {}
+      updateEngineLabel();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      state = createDefaultState(questionSelect.value);
+      highlightMaterials([]);
+      renderAllUI(true);
+    });
+
+    reportToggleBtn.addEventListener("click", () => {
+      reportPanel.classList.toggle("hidden");
+      renderReport();
+    });
+
+    teacherToggleBtn.addEventListener("click", () => {
+      teacherDrawer.classList.toggle("hidden");
+    });
+
+    visualToggleBtn.addEventListener("click", () => {
+      visualBoard.classList.toggle("hidden");
+    });
+
+    function recordErrorDiag(diagKey) {
+      if (!["EXECUTION_SLIP", "CONCEPT_MISCONCEPTION", "REASONING_ERROR", "STAGE3_GUESSING"].includes(diagKey)) {
+        return;
+      }
+      state.stats.errors[diagKey] = (state.stats.errors[diagKey] || 0) + 1;
+
+      const weakMap = {
+        EXECUTION_SLIP: "乘法表、減法或題目數字核對的細心度",
+        CONCEPT_MISCONCEPTION: "餘數是否能再組成一份、以及「裝滿」與「至少需要」的觀念",
+        REASONING_ERROR: "解題步驟與因果推論的連貫性",
+        STAGE3_GUESSING: "遇到不確定時先用小算式拆解、不靠猜測作答"
+      };
+      const wText = weakMap[diagKey];
+      if (wText && !state.stats.weaknesses.includes(wText)) {
+        state.stats.weaknesses.push(wText);
+      }
+    }
+
+    function recordMastery(q) {
+      if (!state.stats.completedQuestions.includes(q.title)) {
+        state.stats.completedQuestions.push(q.title);
+      }
+      const conceptTag =
+        q.goalType === "AT_LEAST"
+          ? "能判斷「全部安排完／至少需要」需將餘數多算一份"
+          : "能找出有餘數除法中「完整裝滿」的數量與餘數";
+      if (!state.stats.mastered.includes(conceptTag)) {
+        state.stats.mastered.push(conceptTag);
+      }
+    }
+
+    function getAdaptiveRecommendation() {
+      const errs = state.stats.errors;
+      const conceptCount = (errs.CONCEPT_MISCONCEPTION || 0) + (errs.STAGE3_GUESSING || 0);
+      const reasoningCount = errs.REASONING_ERROR || 0;
+      const execCount = errs.EXECUTION_SLIP || 0;
+
+      if (conceptCount >= 2 && state.qKey !== "atLeast29") {
+        return {
+          nextKey: "atLeast29",
+          reason: "適性建議：觀念迷思較常出現，建議試試「裝滿 vs. 至少需要」對比題"
+        };
+      }
+      if (reasoningCount >= 1 && state.qKey === "apple29") {
+        return {
+          nextKey: "cookie46",
+          reason: "適性建議：先用「餅乾裝盒」練習清楚寫出每一步推理"
+        };
+      }
+      if (state.stats.completedQuestions.length >= 1 && state.qKey !== "stickers67") {
+        return {
+          nextKey: "stickers67",
+          reason: "適性建議：已完成練習，挑戰「進階情境」確認理解遷移！"
+        };
+      }
+      if (execCount >= 2 && state.qKey !== "ball38") {
+        return {
+          nextKey: "ball38",
+          reason: "適性建議：再練一題「躲避球裝袋」，練習先驗算乘法再下筆"
+        };
+      }
+      return {
+        nextKey: "cookie46",
+        reason: "適性建議：可切換不同情境應用題（裝盒、分組或至少需要）"
+      };
+    }
+
+    function renderReport() {
+      masteredList.innerHTML = "";
+      state.stats.mastered.forEach((m) => {
+        const li = document.createElement("li");
+        li.textContent = m;
+        masteredList.appendChild(li);
+      });
+
+      errorsList.innerHTML = "";
+      const errEntries = Object.entries(state.stats.errors);
+      if (errEntries.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "目前還沒有錯誤紀錄，繼續保持！";
+        errorsList.appendChild(li);
+      } else {
+        const labelMap = {
+          EXECUTION_SLIP: "計算／核對失誤",
+          CONCEPT_MISCONCEPTION: "概念理解錯誤",
+          REASONING_ERROR: "推理邏輯錯誤",
+          STAGE3_GUESSING: "猜測／需更小步引導"
+        };
+        errEntries.forEach(([k, cnt]) => {
+          const li = document.createElement("li");
+          li.textContent = `${labelMap[k] || k}：${cnt} 次`;
+          errorsList.appendChild(li);
+        });
+      }
+
+      improveList.innerHTML = "";
+      state.stats.weaknesses.forEach((w) => {
+        const li = document.createElement("li");
+        li.textContent = w;
+        improveList.appendChild(li);
+      });
+
+      if (state.stats.customSummary) {
+        const li = document.createElement("li");
+        li.style.fontWeight = "700";
+        li.style.color = "#1c5f99";
+        li.textContent = `小結：${state.stats.customSummary}`;
+        improveList.appendChild(li);
+      }
+    }
+
+    function buildVisualBoard(q) {
+      visualHint.textContent = `這裡共有 ${q.total} ${q.unitItem}！點點看，每 ${q.perGroup} 個圈成一組，數數看能分成幾組、剩幾個：`;
+      itemsGrid.innerHTML = "";
+      for (let i = 1; i <= q.total; i++) {
+        const span = document.createElement("span");
+        span.className = "item-token";
+        span.textContent = q.emoji;
+        span.title = `第 ${i} 個`;
+        span.addEventListener("click", () => {
+          span.classList.toggle("grouped");
+        });
+        itemsGrid.appendChild(span);
+      }
+    }
+
+    function highlightMaterials(codes = []) {
+      document.querySelectorAll(".mat-card").forEach((el) => el.classList.remove("highlighted"));
+      codes.forEach((code) => {
+        const el = document.getElementById(`mat-${code}`);
+        if (el) el.classList.add("highlighted");
+      });
+    }
+
+    function appendMessage(role, text) {
+      const row = document.createElement("div");
+      row.className = `msg-pop msg-row ${role}`;
+
+      const avatar = document.createElement("div");
+      avatar.className = "msg-avatar";
+      avatar.textContent = role === "agent" ? "🦉" : "🎒";
+
+      const wrap = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "msg-name";
+      name.textContent = role === "agent" ? "循理貓頭鷹助教" : "三年級小挑戰家";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+
+      wrap.appendChild(name);
+      wrap.appendChild(bubble);
+      row.appendChild(avatar);
+      row.appendChild(wrap);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderAllUI(rebuildChat = false) {
+      const q = QUESTIONS[state.qKey];
+      questionSelect.value = state.qKey;
+      questionText.textContent = q.title;
+      questionDiffBadge.textContent = q.difficulty;
+      buildVisualBoard(q);
+
+      stageBadge.textContent = STAGE_LABELS[state.stage] || STAGE_LABELS[0];
+      diagBadge.textContent = DIAG_LABELS[state.diag] || DIAG_LABELS.NONE;
+      diagBadge.classList.toggle("guessing", state.diag === "STAGE3_GUESSING");
+
+      const rec = getAdaptiveRecommendation();
+      adaptiveTip.textContent = rec.reason;
+
+      document.querySelectorAll(".step").forEach((el) => {
+        const s = Number(el.dataset.stage);
+        el.classList.remove("active", "done");
+        if (s < state.stage) el.classList.add("done");
+        else if (s === state.stage) el.classList.add("active");
+      });
+
+      if (rebuildChat) {
+        chatBox.innerHTML = "";
+        if (state.history.length === 0) {
+          const welcome =
+            `嗨！我是陪你一起想數學的貓頭鷹助教 🦉\n我們先看看這題：\n「${q.title}」\n\n` +
+            `在算出最後答案之前，先告訴我：**你打算怎麼算？你的第一步想法是什麼？**`;
+          appendMessage("agent", welcome);
+          state.history.push({ role: "model", text: welcome });
+          saveStateToSession();
+        } else {
+          state.history.forEach((m) => appendMessage(m.role === "user" ? "user" : "agent", m.text));
+        }
+      }
+
+      renderReport();
+      updateEngineLabel();
+    }
+
+    function startQuestion(qKey) {
+      const prevStats = {
+        ...state.stats,
+        mastered: [...state.stats.mastered],
+        errors: { ...state.stats.errors },
+        weaknesses: [...state.stats.weaknesses],
+        completedQuestions: [...state.stats.completedQuestions]
+      };
+      state = createDefaultState(qKey);
+      state.stats = prevStats;
+      visualBoard.classList.add("hidden");
+      highlightMaterials([]);
+      renderAllUI(true);
+    }
+
+    // Diagnosis helpers
+    function isGuessingOrUncertain(text) {
+      const patterns = [
+        "不知道",
+        "猜",
+        "隨便",
+        "不確定",
+        "不會算",
+        "不會",
+        "沒把握",
+        "亂寫",
+        "忘了",
+        "看不懂",
+        "沒想法"
+      ];
+      return patterns.some((kw) => text.includes(kw));
+    }
+
+    function extractNumbers(text) {
+      const matches = text.match(/\d+/g);
+      return matches ? matches.map(Number) : [];
+    }
+
+    function hasFullSolution(text, q) {
+      if (isGuessingOrUncertain(text)) return false;
+      const nums = extractNumbers(text);
+      const hasQuotient = nums.includes(q.quotient);
+      const hasRemainder = nums.includes(q.remainder);
+      const mentionsRemain =
+        text.includes("餘") ||
+        text.includes("剩") ||
+        text.includes("多出") ||
+        text.includes("不夠") ||
+        text.includes("不够");
+
+      if (q.goalType === "AT_LEAST") {
+        return hasQuotient && hasRemainder && mentionsRemain && nums.includes(q.targetAnswerNum);
+      }
+      return hasQuotient && hasRemainder && mentionsRemain;
+    }
+
+    function diagnoseAttempt(text, q) {
+      const nums = extractNumbers(text);
+
+      const hasContradictoryLogic =
+        text.includes("推論反過來") ||
+        text.includes("反過來") ||
+        (text.includes("餘數") && text.includes("不用算") && text.includes("加一")) ||
+        (nums.length >= 2 &&
+          text.includes("×") &&
+          nums.some((n, idx) => idx + 2 < nums.length && n * nums[idx + 1] !== nums[idx + 2]));
+
+      if (hasContradictoryLogic) {
+        return "REASONING_ERROR";
+      }
+
+      const hasConceptSignals =
+        text.includes("剩下 5") ||
+        text.includes("剩下5") ||
+        text.includes("再裝一袋") ||
+        text.includes("再加一") ||
+        text.includes("剩下的也算") ||
+        text.includes("全部裝完") ||
+        text.includes("至少要") ||
+        (q.goalType === "MAX_FULL" &&
+          (text.includes("多拿一") || text.includes("多加一") || text.includes("剩餘也算")));
+
+      if (hasConceptSignals) {
+        return "CONCEPT_MISCONCEPTION";
+      }
+
+      const hasWrongMath =
+        nums.some((n) => n !== q.total && n !== q.perGroup && n !== q.quotient && n !== q.remainder && n !== q.productCheck) ||
+        text.includes("算錯") ||
+        text.includes("心算") ||
+        text.includes("抄錯");
+
+      if (hasWrongMath || text.includes("÷") || text.includes("除法")) {
+        return "EXECUTION_SLIP";
+      }
+
+      return "CONCEPT_MISCONCEPTION";
+    }
+
+    function pickVariedPrompt(candidates) {
+      const unused = candidates.filter((c) => !state.usedPromptIds.includes(c.id));
+      const pool = unused.length > 0 ? unused : candidates;
+      const chosen = pool[state.history.length % pool.length];
+      state.usedPromptIds.push(chosen.id);
+      return chosen.text;
+    }
+
+    // Built-in smart guidance engine
+    function runBuiltinEngine(userText) {
+      const q = QUESTIONS[state.qKey];
+
+      if (state.stage === 0) {
+        if (isGuessingOrUncertain(userText)) {
+          state.stage = 1;
+          state.diag = "CONCEPT_MISCONCEPTION";
+          recordErrorDiag("CONCEPT_MISCONCEPTION");
+          const reply = pickVariedPrompt([
+            {
+              id: "s0_guess_1",
+              text:
+                `沒關係，剛開始沒有頭緒很正常！我們先看題目裡的兩個數字：\n` +
+                `總共有 ${q.total} ${q.unitItem}，每 ${q.perGroup} 個裝成一份，你覺得第一步可以用哪一種算式來分分看呢？`
+            },
+            {
+              id: "s0_guess_2",
+              text:
+                `別擔心，我們慢慢來！先想像把 ${q.total} ${q.unitItem}，每 ${q.perGroup} 個放一堆：\n` +
+                `你會先用乘法表找找看「${q.perGroup} 乘以幾最接近 ${q.total}」嗎？試著寫寫看！`
+            }
+          ]);
+          return { reply, nextStage: 1, diag: "CONCEPT_MISCONCEPTION", cited: ["M3-01"] };
+        }
+
+        if (hasFullSolution(userText, q) && !userText.includes("剩下 5")) {
+          state.stage = 4;
+          state.diag = "CORRECT";
+          recordMastery(q);
+          return {
+            reply:
+              `哇！你的想法很完整，不僅算出裝滿 ${q.quotient} ${q.unitContainer}，也注意到還剩下 ${q.remainder} 個不夠再裝滿一份。\n\n` +
+              q.transferQuestion,
+            nextStage: 4,
+            diag: "CORRECT",
+            cited: ["M3-02", "M3-03"]
+          };
+        }
+
+        const detectedDiag = diagnoseAttempt(userText, q);
+        state.stage = 1;
+        state.diag = detectedDiag;
+        recordErrorDiag(detectedDiag);
+
+        if (detectedDiag === "REASONING_ERROR") {
+          const reply = pickVariedPrompt([
+            {
+              id: "r_s1_1",
+              text:
+                `我看到你的想法囉！不過在往下推論之前，我們先把每一步分開看：\n` +
+                `${q.total} ${q.unitItem}、每 ${q.perGroup} 個一組，先算「最多分出幾組」跟「剩下幾個」，這兩件事分開看會不會比較清楚？你覺得呢？`
+            },
+            {
+              id: "r_s1_2",
+              text:
+                `你的解題步驟很有企圖心！不過我們一起檢查一下「先算什麼、再判斷什麼」：\n` +
+                `如果先算 ${q.perGroup} × ${q.quotient} ＝ ${q.productCheck}，你覺得這代表什麼意思呢？`
+            }
+          ]);
+          return { reply, nextStage: 1, diag: "REASONING_ERROR", cited: [] };
+        }
+
+        if (detectedDiag === "CONCEPT_MISCONCEPTION") {
+          const reply = pickVariedPrompt([
+            {
+              id: "c_s1_1",
+              text:
+                `你先把前面的數量分出來，這一步很仔細喔！👏\n` +
+                `不過我想請你停下來想一想：分完之後剩下的數量，如果還要「每 ${q.perGroup} 個裝成一份」，真的剛好夠嗎？還是會剩下不夠裝滿一份的數量呢？`
+            },
+            {
+              id: "c_s1_2",
+              text:
+                `好棒的嘗試！先別急著定論，我們一起想一想：\n` +
+                `題目問的是「${q.goalType === "AT_LEAST" ? "至少需要幾個" : "最多可以裝滿幾個"}」，剩下的那些數量在這個問題裡扮演什麼角色呢？`
+            }
+          ]);
+          return { reply, nextStage: 1, diag: "CONCEPT_MISCONCEPTION", cited: [] };
+        }
+
+        const reply = pickVariedPrompt([
+          {
+            id: "e_s1_1",
+            text:
+              `方向很不錯，用除法找「有幾個 ${q.perGroup}」很合適！👍\n` +
+              `請你動手核對一下乘法與減法：${q.perGroup} × ${q.quotient} 等於多少？跟 ${q.total} 比起來還差幾個呢？`
+          },
+          {
+            id: "e_s1_2",
+            text:
+              `你已經抓到要用除法來分了！接著幫自己當小檢查員：\n` +
+              `把「${q.perGroup} × ${q.quotient}」算出來後，再加上剩下的數量，有剛好等於 ${q.total} 嗎？`
+          }
+        ]);
+        return { reply, nextStage: 1, diag: "EXECUTION_SLIP", cited: [] };
+      }
+
+      if (state.stage === 1 || state.stage === 2) {
+        if (hasFullSolution(userText, q)) {
+          state.stage = 4;
+          state.diag = "CORRECT";
+          recordMastery(q);
+          return {
+            reply:
+              `太棒了！你抓到關鍵囉：${q.perGroup} × ${q.quotient} ＝ ${q.productCheck}，還剩下 ${q.remainder} 個不夠再裝滿一份，所以答案是 ${q.targetAnswerNum} ${q.unitContainer}！\n\n` +
+              q.transferQuestion,
+            nextStage: 4,
+            diag: "CORRECT",
+            cited: []
+          };
+        }
+
+        state.stage = 3;
+        if (isGuessingOrUncertain(userText)) {
+          state.diag = "STAGE3_GUESSING";
+          recordErrorDiag("STAGE3_GUESSING");
+          return {
+            reply:
+              `我們一起來看看右邊亮起來的課本重點【M3-02】和【M3-03】：\n` +
+              `分東西時，不夠再裝滿一份的數量叫做「餘數」，而且題目問的條件不同，最後的算法也會不一樣喔！\n\n` +
+              q.smallStepPrompt,
+            nextStage: 3,
+            diag: "STAGE3_GUESSING",
+            cited: ["M3-02", "M3-03"]
+          };
+        }
+
+        const followDiag = diagnoseAttempt(userText, q);
+        state.diag = followDiag === "CONCEPT_MISCONCEPTION" && state.diag !== "NONE" ? state.diag : followDiag;
+        recordErrorDiag(state.diag);
+
+        return {
+          reply:
+            `我們一起對照右邊亮起來的課本重點【M3-02】、【M3-03】與【M3-04】來幫忙：\n` +
+            `先用「${q.perGroup} × 商 ＋ 餘數 ＝ ${q.total}」檢核一下，再看看題目問的是哪一個數字！\n\n` +
+            `現在請你算算看：可以分成幾組？還剩下幾個呢？`,
+          nextStage: 3,
+          diag: state.diag,
+          cited: ["M3-02", "M3-03", "M3-04"]
+        };
+      }
+
+      // Stage 3 strict anti-skip & tiny step guidance
+      if (state.stage === 3) {
+        if (!hasFullSolution(userText, q)) {
+          state.stage = 3;
+          state.diag = "STAGE3_GUESSING";
+          recordErrorDiag("STAGE3_GUESSING");
+
+          const nums = extractNumbers(userText);
+          if (nums.includes(q.productCheck)) {
+            return {
+              reply:
+                `算對了！${q.perGroup} × ${q.quotient} 真的等於 ${q.productCheck}！👏\n` +
+                `接著再走最後一小步就好：原本有 ${q.total} 個，用掉 ${q.productCheck} 個，那還「剩下幾個」呢？`,
+              nextStage: 3,
+              diag: "STAGE3_GUESSING",
+              cited: ["M3-02", "M3-04"]
+            };
+          }
+
+          return {
+            reply: q.smallStepPrompt,
+            nextStage: 3,
+            diag: "STAGE3_GUESSING",
+            cited: ["M3-02", "M3-03"]
+          };
+        }
+
+        state.stage = 4;
+        state.diag = "CORRECT";
+        recordMastery(q);
+        return {
+          reply:
+            `太厲害了！你靠自己把算式和餘數都理清楚了：裝滿 ${q.quotient} ${q.unitContainer}，還剩下 ${q.remainder} 個，最後答案是 ${q.targetAnswerNum} ${q.unitContainer}！🎉\n\n` +
+            q.transferQuestion,
+          nextStage: 4,
+          diag: "CORRECT",
+          cited: ["M3-02", "M3-03"]
+        };
+      }
+
+      // Stage 4 interaction
+      if (isGuessingOrUncertain(userText)) {
+        return {
+          reply:
+            `沒關係，用我們剛剛學會的方法一步一步來！先看看新題目裡「總共有多少」、「每幾個一組」，你想先寫出哪個算式呢？`,
+          nextStage: 4,
+          diag: "CORRECT",
+          cited: ["M3-01", "M3-03"]
+        };
+      }
+
+      recordMastery(q);
+      return {
+        reply:
+          `很棒的思考步驟！記得用「除數 × 商 ＋ 餘數 ＝ 被除數」檢查一下，看看商與餘數的意義是否符合題目！🌟\n` +
+          `你想再按「🎯 適性推薦下一題」換個情境挑戰看看嗎？`,
+        nextStage: 4,
+        diag: "CORRECT",
+        cited: ["M3-04"]
+      };
+    }
+
+    function buildSystemPrompt() {
+      const q = QUESTIONS[state.qKey];
+      const recentAssistant = state.history
+        .filter((m) => m.role === "model")
+        .slice(-2)
+        .map((m) => m.text)
+        .join("\n---\n");
+
+      return `
+你是一位溫暖、有耐心的「循理貓頭鷹助教 AI Agent」，專門陪伴台灣國小三年級學生（8～9歲）學習「108課綱 除法與餘數」。
+
+【核心教學原則】
+1. 先聽學生怎麼想：鼓勵學生說出想法或步驟；絕不直接給出最終答案或完整解答算式。
+2. 精準區分三種錯誤類型：
+   - EXECUTION_SLIP（計算／核對失誤）：乘法、減法、加減算錯或看錯數字，但解題方向或觀念尚可。
+   - CONCEPT_MISCONCEPTION（概念理解錯誤）：誤解餘數意義、餘數是否能再成一份、或混淆「裝滿幾份」與「至少需要幾個」。
+   - REASONING_ERROR（推理邏輯錯誤）：解題步驟或因果推論跳步、顛倒或前後推論矛盾。
+3. 個人化引導、避免重複：請參考學生剛才的作答與下方「助教近期回覆」，換個角度或問法引導，不要照抄固定句型。
+4. 【Stage 3 嚴格防跳步與小步引導規則（極重要！）】：
+   當目前處於 Stage 3，且學生回覆「我不知道，我猜而已」（或包含「不知道、猜的、隨便、不確定、不會算」等猜測／不確定語氣，或沒有同時正確說出商 ${q.quotient} 與餘數 ${q.remainder}）時：
+   - 絕對不要跳到 Stage 4（nextStage 必須維持 3），也絕對不要說學生「已掌握」或直接給出最終答案。
+   - errorType 必須設為 "STAGE3_GUESSING"。
+   - 只問「1 個非常小的思考問題」，先拆成最簡單的乘法或減法核對，語氣溫和不責備。
+5. 只有當學生在 Stage 3 真正自己算出並說出商 ${q.quotient} 與餘數 ${q.remainder} 時，才可進入 Stage 4，並出這道同概念新題：「${q.transferQuestion}」。
+6. 語氣親切像繪本裡的貓頭鷹老師，每次回覆控制在 150 字內，適合小三學生閱讀。
+
+【助教近期回覆（請避免重複相同句式）】
+${recentAssistant || "無"}
+
+【課程教材重點】
+${COURSE_MATERIALS}
+
+【目前題目】
+- 題目：${q.title}
+- 題型目標：${q.goalType === "AT_LEAST" ? "全部安排完至少需要幾個" : "最多可以裝滿幾個"}
+- 參考算式：${q.total} ÷ ${q.perGroup} = ${q.quotient} ... ${q.remainder}（最終答案數字：${q.targetAnswerNum}）
+- 目前階段：Stage ${state.stage}
+
+【輸出格式】
+只回傳純 JSON（不要加 markdown 三引號）：
+{
+  "reply": "給小三學生的溫暖引導回覆",
+  "errorType": "EXECUTION_SLIP | CONCEPT_MISCONCEPTION | REASONING_ERROR | STAGE3_GUESSING | CORRECT | NONE",
+  "nextStage": 0,
+  "citedMaterials": ["M3-02", "M3-03"]
+}
+`.trim();
+    }
+
+    function safeParseJsonObject(rawText) {
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start !== -1 && end !== -1 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        throw new Error("模型回傳格式無法解析。");
+      }
+    }
+
+    async function callGemini(userText) {
+      const apiKey = getActiveApiKey();
+      const contents = state.history.slice(-12).map((m) => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
+      contents.push({ role: "user", parts: [{ text: userText }] });
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents,
+            generationConfig: {
+              temperature: 0.35,
+              responseMimeType: "application/json"
+            }
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error?.message || `API 連線失敗 (${res.status})`);
+        }
+
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const parsed = safeParseJsonObject(raw);
+
+        const q = QUESTIONS[state.qKey];
+        let nextStage = typeof parsed.nextStage === "number" ? Math.min(4, Math.max(0, parsed.nextStage)) : state.stage;
+        let diag = DIAG_LABELS[parsed.errorType] ? parsed.errorType : state.diag;
+
+        if (state.stage === 3 && !hasFullSolution(userText, q)) {
+          nextStage = 3;
+          diag = "STAGE3_GUESSING";
+          if (!Array.isArray(parsed.citedMaterials) || parsed.citedMaterials.length === 0) {
+            parsed.citedMaterials = ["M3-02", "M3-03"];
+          }
+        }
+
+        if (nextStage === 4) {
+          recordMastery(q);
+        } else if (["EXECUTION_SLIP", "CONCEPT_MISCONCEPTION", "REASONING_ERROR", "STAGE3_GUESSING"].includes(diag)) {
+          recordErrorDiag(diag);
+        }
+
+        return {
+          reply: typeof parsed.reply === "string" && parsed.reply.trim()
+            ? parsed.reply.trim()
+            : "我們一起再想想看，這一步可以怎麼算呢？",
+          nextStage,
+          diag,
+          cited: Array.isArray(parsed.citedMaterials) ? parsed.citedMaterials : []
+        };
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("API 連線逾時（超過 15 秒），請稍後再試或改用內建引擎。");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      appendMessage("user", text);
+      userInput.value = "";
+      sendBtn.disabled = true;
+      sendBtn.textContent = "貓頭鷹思考中...";
+
+      try {
+        const hasKey = getActiveApiKey().length > 0;
+        const result = hasKey ? await callGemini(text) : runBuiltinEngine(text);
+
+        state.history.push({ role: "user", text });
+        state.history.push({ role: "model", text: result.reply });
+
+        appendMessage("agent", result.reply);
+        state.stage = result.nextStage;
+        state.diag = result.diag;
+        highlightMaterials(result.cited);
+        saveStateToSession();
+        renderAllUI(false);
+      } catch (err) {
+        appendMessage(
+          "agent",
+          `⚠️ 連線遇到一點小問題：${err.message}\n你可以按「清除金鑰」改用免連線內建引擎，或檢查金鑰後再試一次！`
+        );
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "送出想法 🚀";
+        userInput.focus();
+      }
+    });
+
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll("[data-starter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        userInput.value = btn.dataset.starter;
+        userInput.focus();
+      });
+    });
+
+    document.querySelectorAll("[data-demo]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.demo;
+        if (DEMO_INPUTS[key]) {
+          userInput.value = DEMO_INPUTS[key];
+          userInput.focus();
+        }
+      });
+    });
+
+    adaptiveNextBtn.addEventListener("click", () => {
+      const rec = getAdaptiveRecommendation();
+      startQuestion(rec.nextKey);
+    });
+
+    refreshSummaryBtn.addEventListener("click", () => {
+      const doneCnt = state.stats.completedQuestions.length;
+      const errCnt = Object.values(state.stats.errors).reduce((a, b) => a + b, 0);
+      if (doneCnt === 0 && errCnt === 0) {
+        state.stats.customSummary = "剛開始練習，建議先完成一題的推理與診斷！";
+      } else if (errCnt === 0 && doneCnt >= 1) {
+        state.stats.customSummary = `已完成 ${doneCnt} 題且推理穩定，可挑戰進階或對比題！`;
+      } else {
+        state.stats.customSummary = `已完成 ${doneCnt} 題、累積 ${errCnt} 次診斷紀錄，建議多留意餘數與題目問法。`;
+      }
+      saveStateToSession();
+      renderReport();
+    });
+
+    resetBtn.addEventListener("click", () => startQuestion(questionSelect.value));
+    questionSelect.addEventListener("change", () => startQuestion(questionSelect.value));
+
+    const restored = loadStateFromSession();
+    renderAllUI(!restored || state.history.length === 0);
+  </script>
+</body>
+</html>
